@@ -133,7 +133,9 @@ Each approved entry is published in the format of every tool listed in
 - **Found by any session:** guidance and agents are listed in a marked "Project
   knowledge" section of `CLAUDE.md` and `AGENTS.md`, so sessions that know
   nothing about ConMesh, with any model, load the right guidance on their own.
-  Commit these files to share them with your team.
+  Commit these files to share them with your team. With indexing on, the same
+  section also starts with a "Code navigation" rule that tells the agent to
+  search the ConMesh index before Grep, Glob or broad file reads.
 - **Your instructions stay yours:** in a `CLAUDE.md` or `AGENTS.md` you wrote,
   ConMesh changes only the section between its `BEGIN`/`END CONMESH PROJECT
   KNOWLEDGE` markers, and refuses to overwrite that section if someone edited it.

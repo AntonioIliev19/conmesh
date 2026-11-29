@@ -56,6 +56,13 @@ gets a short section telling it to find code through the ConMesh index
 `conmesh_search_codebase`) before reading files broadly. Agents that limit
 their tools are given the ConMesh index tools as well, so they can call them.
 
+The main session gets the same rule: with indexing on, `conmesh sync` writes a
+"Code navigation" section to the marked ConMesh block in `CLAUDE.md` and
+`AGENTS.md`, telling the agent to search the index before Grep, Glob or broad
+file reads. In our evaluation, agents that had the ConMesh tools but no such
+rule did not call them once; with the rule they found code through the index.
+Turning indexing off removes the section.
+
 With indexing on, ConMesh also publishes its own research agent and skill. An
 installed package that would be published under the same name, such as the
 predefined repository research agent, is covered by them, and sync lists it as
