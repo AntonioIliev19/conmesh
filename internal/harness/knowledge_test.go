@@ -243,3 +243,77 @@ func TestScopesOverlap(t *testing.T) {
 		}
 	}
 }
+
+// setIndexing turns project indexing on or off in the saved configuration.
+func setIndexing(t *testing.T, m *Manager, enabled bool) {
+	t.Helper()
+	cfg, err := config.Load(m.Project)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Indexing.Enabled = enabled
+	raw, err := json.Marshal(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, m, ".conmesh/config.yaml", string(raw))
+}
+
+func TestIndexingAddsCodeNavigationRuleForTheMainSession(t *testing.T) {
+	isolateApprovals(t)
+	m := fixture(t)
+	const userRules = "# Team rules\n\nUse tabs.\n"
+	write(t, m, "CLAUDE.md", userRules)
+	setIndexing(t, m, true)
+	if _, err := m.Sync(context.Background(), false, true); err != nil {
+		t.Fatal(err)
+	}
+	claude := string(bytesAt(t, m, "CLAUDE.md"))
+	if !strings.HasPrefix(claude, userRules) || !strings.Contains(claude, knowledgeBegin) || !strings.Contains(claude, "## Code navigation") ||
+		!strings.Contains(claude, "Search it before you use Grep") || strings.Contains(claude, "## Project knowledge") {
+		t.Fatalf("user-owned CLAUDE.md did not get the navigation block:\n%s", claude)
+	}
+	// ConMesh creates AGENTS.md itself here; it carries the same rule.
+	if agents := string(bytesAt(t, m, "AGENTS.md")); !strings.Contains(agents, "## Code navigation") {
+		t.Fatalf("AGENTS.md has no navigation rule:\n%s", agents)
+	}
+	// Approved knowledge follows the rule in the same block.
+	writeKnowledge(t, m)
+	if _, err := m.Sync(context.Background(), false, true); err != nil {
+		t.Fatal(err)
+	}
+	claude = string(bytesAt(t, m, "CLAUDE.md"))
+	if nav, kb := strings.Index(claude, "## Code navigation"), strings.Index(claude, "## Project knowledge"); nav < 0 || kb < nav || strings.Count(claude, knowledgeBegin) != 1 {
+		t.Fatalf("navigation and knowledge are not one ordered block:\n%s", claude)
+	}
+	if again, err := m.Sync(context.Background(), true, false); err != nil || len(again.Changes) != 0 {
+		t.Fatal("re-sync not a no-op", again.Changes, err)
+	}
+	// Without indexing the rule goes away and only the knowledge stays.
+	setIndexing(t, m, false)
+	if _, err := m.Sync(context.Background(), false, true); err != nil {
+		t.Fatal(err)
+	}
+	claude = string(bytesAt(t, m, "CLAUDE.md"))
+	if strings.Contains(claude, "## Code navigation") || !strings.Contains(claude, "## Project knowledge") {
+		t.Fatalf("rule not removed with indexing off:\n%s", claude)
+	}
+}
+
+func TestIndexingRuleIsRemovedAndUserFileRestored(t *testing.T) {
+	isolateApprovals(t)
+	m := fixture(t)
+	const userRules = "# Team rules\n\nUse tabs.\n"
+	write(t, m, "CLAUDE.md", userRules)
+	setIndexing(t, m, true)
+	if _, err := m.Sync(context.Background(), false, true); err != nil {
+		t.Fatal(err)
+	}
+	setIndexing(t, m, false)
+	if _, err := m.Sync(context.Background(), false, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := string(bytesAt(t, m, "CLAUDE.md")); got != userRules {
+		t.Fatalf("CLAUDE.md not restored:\n%q", got)
+	}
+}

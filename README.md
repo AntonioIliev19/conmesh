@@ -161,6 +161,7 @@ Run `conmesh sync --dry-run`, then `conmesh sync --trust`.
   Code and Codex.
 - **Any session finds it:** a marked section in `CLAUDE.md` and `AGENTS.md`
   lists the guidance, so sessions that know nothing about ConMesh use it too.
+  With indexing on, it also tells the agent to search the index before Grep.
   Commit these files to share them with your team.
 - **Your files stay yours:** ConMesh only changes its own marked section and
   files, and publishes only current, reviewed guidance.

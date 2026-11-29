@@ -183,6 +183,18 @@ const indexSection = `
 This project has a ConMesh code index. When the task needs project code, query it before reading files broadly: ` + "`conmesh_find_symbol`" + ` for definitions, ` + "`conmesh_find_reference_candidates`" + ` for callers and uses (check them before changing a signature or deleting code), and ` + "`conmesh_search_codebase`" + ` for concepts and text. Then read only the files and lines the results point to. Reference results are lexical candidates, so confirm them in the source. If the CONMESH tools are unavailable, use normal file search.
 `
 
+// navigationSection is the index-first rule for the main session, written to
+// CLAUDE.md and AGENTS.md when indexing is enabled. Its wording follows the
+// "directed" condition of the evaluation, the one that made agents use the
+// index: without such a rule they did not call ConMesh at all.
+const navigationSection = "## Code navigation\n\n" +
+	"This project has a ConMesh code index. Search it before you use Grep, Glob, rg or broad file reads to locate code:\n\n" +
+	"- Use `conmesh_search_codebase` for behaviour or concepts described in words.\n" +
+	"- Use `conmesh_find_symbol` for named types, functions and members.\n" +
+	"- Use `conmesh_find_reference_candidates` before changing a signature or deleting code, and confirm the candidates in the source.\n" +
+	"- Then read only the files and lines the results point to. Use Grep to confirm exact text, or to find every occurrence of a literal pattern you already know.\n\n" +
+	"If the ConMesh tools are unavailable, use normal file search.\n"
+
 // renderPackages publishes installed packages for one harness. With indexed
 // set, every skill and agent is told to use the project's ConMesh index.
 func renderPackages(h string, all []packages.Exported, indexed bool) (map[string][]byte, error) {
